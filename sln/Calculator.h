@@ -230,7 +230,7 @@ public:
 				}
 			if (inf_cont[i].type == Variable) {
 				// Очень хочется использовать хеш таблицу, ооооочень
-				int val;
+				double val;
 				if (inf_cont[i].str == "x") {
 					val = varible[0];
 				}
