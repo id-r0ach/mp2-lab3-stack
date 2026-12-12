@@ -57,6 +57,8 @@ namespace CppWinForm1 {
 	private: System::Windows::Forms::TextBox^ textBox2;
 	private: System::Windows::Forms::TextBox^ textBox3;
 	private: System::Windows::Forms::TextBox^ textBox4;
+	private: ZedGraph::ZedGraphControl^ zedGraphControl1;
+	private: System::ComponentModel::IContainer^ components;
 	protected:
 
 
@@ -64,7 +66,7 @@ namespace CppWinForm1 {
 		/// <summary>
 		/// Required designer variable.
 		/// </summary>
-		System::ComponentModel::Container ^components;
+
 
 #pragma region Windows Form Designer generated code
 		/// <summary>
@@ -73,6 +75,7 @@ namespace CppWinForm1 {
 		/// </summary>
 		void InitializeComponent(void)
 		{
+			this->components = (gcnew System::ComponentModel::Container());
 			this->textBox1 = (gcnew System::Windows::Forms::TextBox());
 			this->label1 = (gcnew System::Windows::Forms::Label());
 			this->button1 = (gcnew System::Windows::Forms::Button());
@@ -83,6 +86,7 @@ namespace CppWinForm1 {
 			this->textBox2 = (gcnew System::Windows::Forms::TextBox());
 			this->textBox3 = (gcnew System::Windows::Forms::TextBox());
 			this->textBox4 = (gcnew System::Windows::Forms::TextBox());
+			this->zedGraphControl1 = (gcnew ZedGraph::ZedGraphControl());
 			this->SuspendLayout();
 			// 
 			// textBox1
@@ -195,11 +199,28 @@ namespace CppWinForm1 {
 			this->textBox4->TabIndex = 9;
 			this->textBox4->TextChanged += gcnew System::EventHandler(this, &MyForm::textBox4_TextChanged);
 			// 
+			// zedGraphControl1
+			// 
+			this->zedGraphControl1->Location = System::Drawing::Point(415, 15);
+			this->zedGraphControl1->Margin = System::Windows::Forms::Padding(4, 4, 4, 4);
+			this->zedGraphControl1->Name = L"zedGraphControl1";
+			this->zedGraphControl1->ScrollGrace = 0;
+			this->zedGraphControl1->ScrollMaxX = 0;
+			this->zedGraphControl1->ScrollMaxY = 0;
+			this->zedGraphControl1->ScrollMaxY2 = 0;
+			this->zedGraphControl1->ScrollMinX = 0;
+			this->zedGraphControl1->ScrollMinY = 0;
+			this->zedGraphControl1->ScrollMinY2 = 0;
+			this->zedGraphControl1->Size = System::Drawing::Size(502, 448);
+			this->zedGraphControl1->TabIndex = 10;
+			this->zedGraphControl1->UseExtendedPrintDialog = true;
+			// 
 			// MyForm
 			// 
 			this->AutoScaleDimensions = System::Drawing::SizeF(8, 16);
 			this->AutoScaleMode = System::Windows::Forms::AutoScaleMode::Font;
-			this->ClientSize = System::Drawing::Size(409, 212);
+			this->ClientSize = System::Drawing::Size(930, 476);
+			this->Controls->Add(this->zedGraphControl1);
 			this->Controls->Add(this->textBox4);
 			this->Controls->Add(this->textBox3);
 			this->Controls->Add(this->textBox2);
@@ -228,15 +249,20 @@ namespace CppWinForm1 {
 		Double::TryParse(textBox3->Text, a);
 		Double::TryParse(textBox4->Text, b);
 
+
+		if (a >= b) {
+			// Предупреждение
+		}
+
 		calculator.setvarible(x, 0);
 		calculator.setvarible(a, 1);
 		calculator.setvarible(b, 2);
 
-		// Добавить получение в varible
-
-
 		double res = calculator.Calc(); // заменить на calc
 		label1->Text = Convert::ToString(res);
+		DrawGraph(calculator, a, b);
+
+
 	}
 	private: System::Void label2_Click(System::Object^ sender, System::EventArgs^ e) {}
 private: System::Void textBox1_TextChanged(System::Object^ sender, System::EventArgs^ e) {}
@@ -245,5 +271,43 @@ private: System::Void label3_Click(System::Object^ sender, System::EventArgs^ e)
 private: System::Void textBox2_TextChanged(System::Object^ sender, System::EventArgs^ e) {}
 private: System::Void textBox3_TextChanged(System::Object^ sender, System::EventArgs^ e) {}
 private: System::Void textBox4_TextChanged(System::Object^ sender, System::EventArgs^ e) {}
+
+	   private: System::Void DrawGraph(Calculator& calculator, double a, double b)
+	   {
+		   // Получим панель для рисования
+		   GraphPane^ pane = zedGraphControl1->GraphPane;
+
+		   // Очистим список кривых на тот случай, если до этого сигналы уже были нарисованы
+		   pane->CurveList->Clear();
+
+		   // Создадим список точек
+		   PointPairList^ list = gcnew PointPairList();
+
+		   // Заполняем список точек
+		   for (double x = a; x <= b; x += 0.01)
+		   {
+			   calculator.setvarible(x, 0);
+				   double y = calculator.Calc();
+				   if (std::abs(y) < 1e12) {
+					   list->Add(x, y);
+				   }
+				   else {
+					   list->Add(x, PointPairBase::Missing);
+				   }
+		   }
+
+		   // Создадим кривую с названием "Sinc",
+		   // которая будет рисоваться голубым цветом (Color.Blue),
+		   // Опорные точки выделяться не будут (SymbolType.None)
+		   LineItem^ myCurve = pane->AddCurve("Sinc", list, Color::Blue, SymbolType::None);
+
+		   // Вызываем метод AxisChange (), чтобы обновить данные об осях.
+		   // В противном случае на рисунке будет показана только часть графика,
+		   // которая умещается в интервалы по осям, установленные по умолчанию
+		   zedGraphControl1->AxisChange();
+
+		   // Обновляем график
+		   zedGraphControl1->Invalidate();
+	   }
 };
 }
