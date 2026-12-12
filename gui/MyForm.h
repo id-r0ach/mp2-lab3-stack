@@ -258,7 +258,7 @@ namespace CppWinForm1 {
 		calculator.setvarible(a, 1);
 		calculator.setvarible(b, 2);
 
-		double res = calculator.Calc(); // заменить на calc
+		double res = calculator.Calc();
 		label1->Text = Convert::ToString(res);
 		DrawGraph(calculator, a, b);
 
@@ -280,15 +280,33 @@ private: System::Void textBox4_TextChanged(System::Object^ sender, System::Event
 		   // Очистим список кривых на тот случай, если до этого сигналы уже были нарисованы
 		   pane->CurveList->Clear();
 
+		   // Изменение заголовка
+		   pane->Title->Text = L"График функции";
+
+		   // Изменение название осей
+		   pane->XAxis->Title->Text = L"X";
+		   pane->YAxis->Title->Text = L"Y";
+
+			// Фиксируем границы оси X
+		   pane->XAxis->Scale->Min = a;
+		   pane->XAxis->Scale->Max = b;
+
+
+		   pane->XAxis->MajorGrid->IsVisible = true;
+		   pane->YAxis->MajorGrid->IsVisible = true;
+		   pane->YAxis->Cross = 0.0; // привязывает ось Y к нулю по X
+
 		   // Создадим список точек
 		   PointPairList^ list = gcnew PointPairList();
-
+		   int steps = 1000; // Шаг
+		   double step = (b - a) / steps;
 		   // Заполняем список точек
-		   for (double x = a; x <= b; x += 0.01)
+		   for (int i = 0; i < steps; i++)
 		   {
+			   double x = a + i * step;
 			   calculator.setvarible(x, 0);
 				   double y = calculator.Calc();
-				   if (std::abs(y) < 1e12) {
+				   if (std::abs(y) < 1e5) {
 					   list->Add(x, y);
 				   }
 				   else {
@@ -299,7 +317,7 @@ private: System::Void textBox4_TextChanged(System::Object^ sender, System::Event
 		   // Создадим кривую с названием "Sinc",
 		   // которая будет рисоваться голубым цветом (Color.Blue),
 		   // Опорные точки выделяться не будут (SymbolType.None)
-		   LineItem^ myCurve = pane->AddCurve("Sinc", list, Color::Blue, SymbolType::None);
+		   LineItem^ myCurve = pane->AddCurve(textBox1->Text, list, Color::Blue, SymbolType::None);
 
 		   // Вызываем метод AxisChange (), чтобы обновить данные об осях.
 		   // В противном случае на рисунке будет показана только часть графика,
