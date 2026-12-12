@@ -136,7 +136,7 @@ class Calculator {
 				}
 			}
 
-			if (infix[i] == 'x' || infix[i] == 'y' || infix[i] == 'z') {
+			if (infix[i] == 'x') {
 				t_var.type = Variable;
 				t_var.str = infix[i];
 				inf_cont.push_back(t_var);
@@ -233,12 +233,6 @@ public:
 				double val;
 				if (inf_cont[i].str == "x") {
 					val = varible[0];
-				}
-				if (inf_cont[i].str == "y") {
-					val = varible[1];
-				}
-				if (inf_cont[i].str == "z") {
-					val = varible[2];
 				}
 				num.push(val);
 				continue;

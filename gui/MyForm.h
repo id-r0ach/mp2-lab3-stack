@@ -13,12 +13,20 @@ namespace CppWinForm1 {
 	using namespace System::Windows::Forms;
 	using namespace System::Data;
 	using namespace System::Drawing;
+	using namespace ZedGraph;
 
 	/// <summary>
 	/// Summary for MyForm
 	/// </summary>
 	public ref class MyForm : public System::Windows::Forms::Form
 	{
+		// Graphics^ gr;
+		// Draw...
+		// DrawLine(Pens::Black, 20, 20, 30, 300); - линия
+		// Pen^ p = gcnew Pen(Color::Green, 10);
+		// DrawLine(P, 20, 20, 30, 300)
+		// gr->DrawArc(p, 200, 200, 100, 100, 10, 60); - дуга
+		// zedgraph
 	public:
 		MyForm(void)
 		{
@@ -142,9 +150,9 @@ namespace CppWinForm1 {
 				static_cast<System::Byte>(204)));
 			this->label4->Location = System::Drawing::Point(137, 67);
 			this->label4->Name = L"label4";
-			this->label4->Size = System::Drawing::Size(44, 25);
+			this->label4->Size = System::Drawing::Size(45, 25);
 			this->label4->TabIndex = 5;
-			this->label4->Text = L"y = ";
+			this->label4->Text = L"a = ";
 			// 
 			// label5
 			// 
@@ -153,9 +161,9 @@ namespace CppWinForm1 {
 				static_cast<System::Byte>(204)));
 			this->label5->Location = System::Drawing::Point(260, 67);
 			this->label5->Name = L"label5";
-			this->label5->Size = System::Drawing::Size(44, 25);
+			this->label5->Size = System::Drawing::Size(45, 25);
 			this->label5->TabIndex = 6;
-			this->label5->Text = L"z = ";
+			this->label5->Text = L"b = ";
 			// 
 			// textBox2
 			// 
@@ -215,14 +223,14 @@ namespace CppWinForm1 {
 		std::string infix = msclr::interop::marshal_as<std::string>(textBox1->Text);
 		Calculator calculator(infix);
 
-		double x = 0, y = 0, z = 0;
+		double x = 0, a = 0, b = 0;
 		Double::TryParse(textBox2->Text, x);
-		Double::TryParse(textBox3->Text, y);
-		Double::TryParse(textBox4->Text, z);
+		Double::TryParse(textBox3->Text, a);
+		Double::TryParse(textBox4->Text, b);
 
 		calculator.setvarible(x, 0);
-		calculator.setvarible(y, 1);
-		calculator.setvarible(z, 2);
+		calculator.setvarible(a, 1);
+		calculator.setvarible(b, 2);
 
 		// Добавить получение в varible
 
