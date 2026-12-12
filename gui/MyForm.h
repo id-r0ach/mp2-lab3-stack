@@ -58,6 +58,7 @@ namespace CppWinForm1 {
 	private: System::Windows::Forms::TextBox^ textBox3;
 	private: System::Windows::Forms::TextBox^ textBox4;
 	private: ZedGraph::ZedGraphControl^ zedGraphControl1;
+	private: System::Windows::Forms::Label^ label6;
 	private: System::ComponentModel::IContainer^ components;
 	protected:
 
@@ -87,6 +88,7 @@ namespace CppWinForm1 {
 			this->textBox3 = (gcnew System::Windows::Forms::TextBox());
 			this->textBox4 = (gcnew System::Windows::Forms::TextBox());
 			this->zedGraphControl1 = (gcnew ZedGraph::ZedGraphControl());
+			this->label6 = (gcnew System::Windows::Forms::Label());
 			this->SuspendLayout();
 			// 
 			// textBox1
@@ -215,11 +217,23 @@ namespace CppWinForm1 {
 			this->zedGraphControl1->TabIndex = 10;
 			this->zedGraphControl1->UseExtendedPrintDialog = true;
 			// 
+			// label6
+			// 
+			this->label6->AutoSize = true;
+			this->label6->Font = (gcnew System::Drawing::Font(L"Microsoft Sans Serif", 21.22F));
+			this->label6->ForeColor = System::Drawing::Color::Crimson;
+			this->label6->Location = System::Drawing::Point(12, 212);
+			this->label6->Name = L"label6";
+			this->label6->Size = System::Drawing::Size(0, 40);
+			this->label6->TabIndex = 11;
+			this->label6->Click += gcnew System::EventHandler(this, &MyForm::label6_Click);
+			// 
 			// MyForm
 			// 
 			this->AutoScaleDimensions = System::Drawing::SizeF(8, 16);
 			this->AutoScaleMode = System::Windows::Forms::AutoScaleMode::Font;
 			this->ClientSize = System::Drawing::Size(930, 476);
+			this->Controls->Add(this->label6);
 			this->Controls->Add(this->zedGraphControl1);
 			this->Controls->Add(this->textBox4);
 			this->Controls->Add(this->textBox3);
@@ -241,26 +255,37 @@ namespace CppWinForm1 {
 #pragma endregion
 	private: System::Void label1_Click(System::Object^ sender, System::EventArgs^ e) {}
 	private: System::Void button1_Click(System::Object^ sender, System::EventArgs^ e) {
-		std::string infix = msclr::interop::marshal_as<std::string>(textBox1->Text);
-		Calculator calculator(infix);
 
+
+		label6->Text = "";
 		double x = 0, a = 0, b = 0;
 		Double::TryParse(textBox2->Text, x);
 		Double::TryParse(textBox3->Text, a);
 		Double::TryParse(textBox4->Text, b);
+		std::string infix = msclr::interop::marshal_as<std::string>(textBox1->Text);
 
+		try {
+			if (a >= b) {
+				throw 1;
+			}
+			Calculator calculator(infix);
+			calculator.setvarible(x, 0);
+			calculator.setvarible(a, 1);
+			calculator.setvarible(b, 2);
 
-		if (a >= b) {
-			// Предупреждение
+			double res = calculator.Calc();
+			label1->Text = Convert::ToString(res);
+			DrawGraph(calculator, a, b);
 		}
-
-		calculator.setvarible(x, 0);
-		calculator.setvarible(a, 1);
-		calculator.setvarible(b, 2);
-
-		double res = calculator.Calc();
-		label1->Text = Convert::ToString(res);
-		DrawGraph(calculator, a, b);
+		catch (int) {
+			label6->Text = "Граница a должна быть меньше b";
+			return;
+		}
+		catch (...) {
+			label6->Text = "Неверный ввод";
+			return;
+		}
+		
 
 
 	}
@@ -281,11 +306,11 @@ private: System::Void textBox4_TextChanged(System::Object^ sender, System::Event
 		   pane->CurveList->Clear();
 
 		   // Изменение заголовка
-		   pane->Title->Text = L"График функции";
+		   pane->Title->Text = "График функции";
 
 		   // Изменение название осей
-		   pane->XAxis->Title->Text = L"X";
-		   pane->YAxis->Title->Text = L"Y";
+		   pane->XAxis->Title->Text = "X";
+		   pane->YAxis->Title->Text = "Y";
 
 			// Фиксируем границы оси X
 		   pane->XAxis->Scale->Min = a;
@@ -301,17 +326,21 @@ private: System::Void textBox4_TextChanged(System::Object^ sender, System::Event
 		   int steps = 1000; // Шаг
 		   double step = (b - a) / steps;
 		   // Заполняем список точек
-		   for (int i = 0; i < steps; i++)
-		   {
+		   for (int i = 0; i < steps; i++) {
 			   double x = a + i * step;
 			   calculator.setvarible(x, 0);
+			   try {
 				   double y = calculator.Calc();
-				   if (std::abs(y) < 1e5) {
+				   if (std::abs(y) < 1e2) {
 					   list->Add(x, y);
 				   }
 				   else {
 					   list->Add(x, PointPairBase::Missing);
 				   }
+			   }
+			   catch (...) {
+				   list->Add(x, PointPairBase::Missing);
+			   }
 		   }
 
 		   // Создадим кривую с названием "Sinc",
@@ -327,5 +356,6 @@ private: System::Void textBox4_TextChanged(System::Object^ sender, System::Event
 		   // Обновляем график
 		   zedGraphControl1->Invalidate();
 	   }
+private: System::Void label6_Click(System::Object^ sender, System::EventArgs^ e) {}
 };
 }
