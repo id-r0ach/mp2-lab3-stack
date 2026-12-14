@@ -4,7 +4,7 @@
 template <typename T>
 struct Node {
 	T val;
-	Node<T>* pNext;
+	Node<T>* pNext = nullptr;
 };
 
 
@@ -13,7 +13,12 @@ class LStack {
 	Node<T>* pFirst;
 public:
 	LStack() : pFirst(nullptr) {}
+	LStack(int) : pFirst(nullptr) {}
 	~LStack() {
+		this->clear();
+	}
+
+	void clear() {
 		Node<T>* tmp = pFirst;
 		Node<T>* del = nullptr;
 		while (tmp != nullptr) {
@@ -43,8 +48,8 @@ public:
 		return res;
 	}
 
-	bool isEmpty() const noexcept { return !(bool)pFirst; }
-	bool isFull() {
+	bool IsEmpty() const noexcept { return !(bool)pFirst; }
+	bool IsFull() {
 		Node<T>* p = new Node<T>;
 		if (p != nullptr) {
 			delete p;
@@ -79,21 +84,15 @@ public:
 		if (this == &ls) {
 			return *this;
 		}
-		// Удаление списка от this
-		Node<T>* tmp = pFirst;
-		Node<T>* del = nullptr;
-		while (tmp != nullptr) {
-			del = tmp;
-			tmp = tmp->pNext;
-			delete del;
-		}
-		LStack<T> ls_res;
+		this->clear();
 		if (ls.pFirst == nullptr) {
 			this->pFirst = nullptr;
 			return *this;
 		}
+		LStack<T> ls_res;
 		ls_res.pFirst = new Node<T>;
 		ls_res.pFirst->val = ls.pFirst->val;
+		ls_res.pFirst->pNext = nullptr;
 		Node<T>* prev = ls_res.pFirst;
 		Node<T>* pcur = ls.pFirst->pNext;
 		Node<T>* pNew;

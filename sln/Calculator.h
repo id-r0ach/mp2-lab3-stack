@@ -6,16 +6,24 @@
 #include <cstdlib>
 #include "TDynamicStack.h"
 #include <cmath>
+#include "../LStack.h"
 
-// CalcPostfix -> Calc
+
+#define USE_LSTACK
+
 
 using std::string;
 
 class Calculator {
 	string infix, postfix;
 	Container<Token> inf_cont;
+#ifdef USE_LSTACK
+	LStack<Token> oper;
+	LStack<double> num;
+#else
 	TDynamicStack<Token> oper;
 	TDynamicStack<double> num;
+#endif
 	// Очень хочется использовать хеш таблицу, ооооочень
 	double varible[3] = { 0.0, 0.0, 0.0 };
 
