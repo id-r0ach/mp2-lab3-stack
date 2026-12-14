@@ -53,7 +53,7 @@ public:
 		else { return true; }
 	}
 
-	LStack(const LStack<T>& ls) {
+	LStack (const LStack<T>& ls) {
 		if (ls.pFirst == nullptr) {
 			pFirst = nullptr;
 		}
@@ -65,13 +65,51 @@ public:
 			Node<T>* pNew;
 			while (pcur != nullptr) {
 				pNew = new Node<T>;
-				pNew->val = pcur->val;;
+				pNew->val = pcur->val;
 				pNew->pNext = nullptr;
 				prev->pNext = pNew;
-				pcur = prev->pNext;
+				pcur = pcur->pNext;
+				prev = prev->pNext;
 			}
 		}
 	}
+
+	LStack& operator=(const LStack<T>& ls) {
+		if (this == &ls) {
+			return *this;
+		}
+		// Удаление списка от this
+		Node<T>* tmp = pFirst;
+		Node<T>* del = nullptr;
+		while (tmp != nullptr) {
+			del = tmp;
+			tmp = tmp->pNext;
+			delete del;
+		}
+		LStack<T> ls_res;
+		if (ls.pFirst == nullptr) {
+			this->pFirst = nullptr;
+			return *this;
+		}
+		ls_res.pFirst = new Node<T>;
+		ls_res.pFirst->val = ls.pFirst->val;
+		Node<T>* prev = ls_res.pFirst;
+		Node<T>* pcur = ls.pFirst->pNext;
+		Node<T>* pNew;
+		while (pcur != nullptr) {
+			pNew = new Node<T>;
+			pNew->val = pcur->val;
+			pNew->pNext = nullptr;
+			prev->pNext = pNew;
+			pcur = pcur->pNext;
+			prev = prev->pNext;
+		}
+
+		pFirst = ls_res.pFirst;
+		ls_res.pFirst = nullptr;
+		return *this;
+	}
+
 
 };
 

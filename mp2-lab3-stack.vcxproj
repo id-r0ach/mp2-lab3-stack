@@ -139,12 +139,14 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="LStack.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="sln\Calculator.cpp" />
     <ClCompile Include="sln\Container.cpp" />
     <ClCompile Include="sln\TDynamicStack.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="LStack.h" />
     <ClInclude Include="sln\Calculator.h" />
     <ClInclude Include="sln\Container.h" />
     <ClInclude Include="sln\TDynamicStack.h" />
