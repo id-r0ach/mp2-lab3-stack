@@ -60,6 +60,7 @@ public:
 		else {
 			pFirst = new Node<T>;
 			pFirst->val = ls.pFirst->val;
+			pFirst->pNext = nullptr;
 			Node<T>* prev = pFirst;
 			Node<T>* pcur = ls.pFirst->pNext;
 			Node<T>* pNew;
